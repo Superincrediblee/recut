@@ -254,7 +254,7 @@ export const RequireMasterAdmin: React.FC<{ children: ReactNode }> = ({ children
   }
 
   if (!user?.isMasterAdmin) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/dashboard\" replace />;
   }
 
   return <>{children}</>;
