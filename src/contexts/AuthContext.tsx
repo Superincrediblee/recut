@@ -94,36 +94,55 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // Helper function to update user state with data from public.users table
   const updateUserState = async (authUser: any) => {
+    console.log('updateUserState: Starting for user ID:', authUser.id, 'email:', authUser.email);
+    setIsLoading(true); // Ensure loading is true at the start
     try {
-      setIsLoading(true);
-      // Check if this is the master admin
       const isMasterAdmin = authUser.email === 'jschrimmer@gmail.com';
+      console.log('updateUserState: isMasterAdmin check:', isMasterAdmin);
 
-      // Get user data from public.users table
-      const { data: userData, error: userError } = await supabase
+      let userDataFromDb = null;
+      let userRole = 'viewer'; // Default role
+      let userName = authUser.email.split('@')[0] || 'User';
+
+      console.log('updateUserState: Fetching user data from public.users table...');
+      const { data, error: userError } = await supabase
         .from('users')
         .select('*')
         .eq('id', authUser.id)
         .maybeSingle();
 
-      if (userError && !isMasterAdmin) {
-        console.error('Error fetching user data:', userError);
-        await handleAuthError(userError);
-        // Removed the return statement here to ensure the finally block is executed
+      console.log('updateUserState: User data fetch result - data:', data, 'error:', userError);
+
+      if (userError) {
+        console.error('updateUserState: Error fetching user data from public.users:', userError);
+        // Do not throw here, let it proceed with defaults or handle gracefully
+      } else if (data) {
+        userDataFromDb = data;
+        userRole = data.role;
+        userName = data.name || authUser.email.split('@')[0] || 'User';
+      } else {
+        // If no user data found in public.users, and not master admin,
+        // it might be a new user or RLS issue. Proceed with default role.
+        console.warn('updateUserState: No user data found in public.users for ID:', authUser.id);
       }
 
       setUser({
         id: authUser.id,
-        name: userData?.name || authUser.email.split('@')[0] || 'User',
+        name: userName,
         email: authUser.email!,
-        role: userData?.role || 'admin',
+        role: userRole,
         isMasterAdmin
       });
+      console.log('updateUserState: User state set:', { id: authUser.id, email: authUser.email, role: userRole, isMasterAdmin });
     } catch (err) {
-      console.error('Error updating user state:', err);
-      await handleAuthError(err);
+      console.error('updateUserState: Caught unexpected error during update:', err);
     } finally {
-      setIsLoading(false);
+      // Add a small delay to ensure UI updates properly
+      setTimeout(() => {
+        setIsLoading(false);
+        setInitialCheckDone(true);
+        console.log('updateUserState: Finished, isLoading set to false.');
+      }, 500);
     }
   };
 
@@ -235,7 +254,7 @@ export const RequireMasterAdmin: React.FC<{ children: ReactNode }> = ({ children
   }
 
   if (!user?.isMasterAdmin) {
-    return <Navigate to="/dashboard\" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <>{children}</>;
