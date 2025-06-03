@@ -109,7 +109,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (userError && !isMasterAdmin) {
         console.error('Error fetching user data:', userError);
         await handleAuthError(userError);
-        return;
+        // Removed the return statement here to ensure the finally block is executed
       }
 
       setUser({
