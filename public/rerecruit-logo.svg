@@ -1,0 +1,21 @@
+<svg width="100%" height="100%" viewBox="0 0 880 650" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g transform="matrix(1,0,0,1,-60,-175)">
+        <g transform="matrix(1,0,0,1,0,175)">
+            <path d="M500,0C362.5,0 250,112.5 250,250C250,387.5 362.5,500 500,500C637.5,500 750,387.5 750,250C750,112.5 637.5,0 500,0ZM500,400C418.1,400 350,331.9 350,250C350,168.1 418.1,100 500,100C581.9,100 650,168.1 650,250C650,331.9 581.9,400 500,400Z" style="fill:url(#_Linear1);fill-rule:nonzero;"/>
+            <path d="M650,250L500,250L650,400L650,250Z" style="fill:url(#_Linear2);fill-rule:nonzero;"/>
+        </g>
+        <g transform="matrix(1,0,0,1,0,175)">
+            <path d="M60,650L60,525L145,525C170,525 190,530 205,540C220,550 227.5,565 227.5,585C227.5,600 222.5,612.5 212.5,622.5C202.5,632.5 187.5,640 167.5,645L230,650L230,650L165,650L165,650L60,650ZM165,600L165,575L142.5,575C132.5,575 125,577.5 120,582.5C115,587.5 112.5,592.5 112.5,600C112.5,607.5 115,612.5 120,617.5C125,622.5 132.5,625 142.5,625L165,625L165,600Z" style="fill:rgb(0,51,85);fill-rule:nonzero;"/>
+            <path d="M250,650L250,525L370,525C395,525 415,530 430,540C445,550 452.5,565 452.5,585C452.5,605 445,620 430,630C415,640 395,645 370,645L302.5,645L302.5,650L250,650ZM302.5,600L302.5,570L367.5,570C377.5,570 385,572.5 390,577.5C395,582.5 397.5,587.5 397.5,595C397.5,602.5 395,607.5 390,612.5C385,617.5 377.5,620 367.5,620L302.5,620L302.5,600Z" style="fill:rgb(0,51,85);fill-rule:nonzero;"/>
+            <path d="M475,650L475,525L527.5,525L527.5,600L527.5,600L620,525L685,525L587.5,600L587.5,600L695,650L630,650L527.5,600L527.5,650L475,650Z" style="fill:rgb(0,51,85);fill-rule:nonzero;"/>
+            <path d="M705,650L705,525L757.5,525L757.5,600L757.5,600L850,525L915,525L817.5,600L817.5,600L925,650L860,650L757.5,600L757.5,650L705,650Z" style="fill:rgb(0,51,85);fill-rule:nonzero;"/>
+            <path d="M940,650L940,525L992.5,525L992.5,650L940,650Z" style="fill:rgb(0,51,85);fill-rule:nonzero;"/>
+            <path d="M940,500L940,450L992.5,450L992.5,500L940,500Z" style="fill:rgb(0,51,85);fill-rule:nonzero;"/>
+            <path d="M1025,650L1025,525L1077.5,525L1077.5,605L1077.5,605L1175,525L1240,525L1135,610L1135,610L1245,650L1175,650L1077.5,610L1077.5,650L1025,650Z" style="fill:rgb(0,51,85);fill-rule:nonzero;"/>
+        </g>
+    </g>
+    <defs>
+        <linearGradient id="_Linear1" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(500,500,-500,500,250,0)"><stop offset="0" style="stop-color:rgb(0,153,255);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(0,51,85);stop-opacity:1"/></linearGradient>
+        <linearGradient id="_Linear2" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(150,150,-150,150,500,250)"><stop offset="0" style="stop-color:rgb(0,153,255);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(0,51,85);stop-opacity:1"/></linearGradient>
+    </defs>
+</svg>

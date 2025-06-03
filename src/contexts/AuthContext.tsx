@@ -1,0 +1,242 @@
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
+import { supabase } from '../lib/supabase';
+
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  isMasterAdmin?: boolean;
+}
+
+interface AuthContextType {
+  user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [initialCheckDone, setInitialCheckDone] = useState(false);
+
+  // Helper function to handle auth errors and clear state if needed
+  const handleAuthError = async (error: any) => {
+    console.error('Auth error:', error);
+    
+    // Check if the error is related to an invalid refresh token
+    if (error?.message?.includes('Refresh Token Not Found') || 
+        error?.message?.includes('Invalid Refresh Token') ||
+        error?.message?.includes('JWT expired')) {
+      console.log('Invalid or expired token detected, clearing auth state');
+      await supabase.auth.signOut();
+      setUser(null);
+    }
+  };
+
+  // Initialize auth state on mount and listen for changes
+  useEffect(() => {
+    const initializeAuth = async () => {
+      try {
+        setIsLoading(true);
+        // Get the current session
+        const { data: { session }, error } = await supabase.auth.getSession();
+        
+        if (error) {
+          await handleAuthError(error);
+        } else if (session?.user) {
+          await updateUserState(session.user);
+        } else {
+          setUser(null);
+        }
+      } catch (err) {
+        console.error('Error initializing auth:', err);
+        await handleAuthError(err);
+      } finally {
+        // Add a small delay to ensure UI updates properly
+        setTimeout(() => {
+          setIsLoading(false);
+          setInitialCheckDone(true);
+        }, 500); // Increased from 100ms to 500ms
+      }
+    };
+
+    // Set up auth state change listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        console.log('Auth state changed:', event);
+        
+        if (event === 'SIGNED_IN' && session?.user) {
+          await updateUserState(session.user);
+        } else if (event === 'SIGNED_OUT' || event === 'USER_DELETED') {
+          setUser(null);
+          setIsLoading(false);
+        } else if (event === 'TOKEN_REFRESHED' && session?.user) {
+          await updateUserState(session.user);
+        }
+      }
+    );
+
+    // Initialize auth state
+    initializeAuth();
+
+    // Cleanup subscription on unmount
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  // Helper function to update user state with data from public.users table
+  const updateUserState = async (authUser: any) => {
+    try {
+      setIsLoading(true);
+      // Check if this is the master admin
+      const isMasterAdmin = authUser.email === 'jschrimmer@gmail.com';
+
+      // Get user data from public.users table
+      const { data: userData, error: userError } = await supabase
+        .from('users')
+        .select('*')
+        .eq('id', authUser.id)
+        .maybeSingle();
+
+      if (userError && !isMasterAdmin) {
+        console.error('Error fetching user data:', userError);
+        await handleAuthError(userError);
+        return;
+      }
+
+      setUser({
+        id: authUser.id,
+        name: userData?.name || authUser.email.split('@')[0] || 'User',
+        email: authUser.email!,
+        role: userData?.role || 'admin',
+        isMasterAdmin
+      });
+    } catch (err) {
+      console.error('Error updating user state:', err);
+      await handleAuthError(err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const login = async (email: string, password: string) => {
+    setIsLoading(true);
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      // User state will be updated by the auth state change listener
+    } catch (err) {
+      console.error('Login error:', err);
+      setIsLoading(false);
+      throw err;
+    }
+  };
+
+  const logout = async () => {
+    setIsLoading(true);
+    try {
+      await supabase.auth.signOut();
+      // User state will be updated by the auth state change listener
+      setUser(null);
+    } catch (err) {
+      console.error('Logout error:', err);
+      setIsLoading(false);
+      throw err;
+    }
+  };
+
+  const resetPassword = async (email: string) => {
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      
+      if (error) throw error;
+    } catch (err) {
+      console.error('Reset password error:', err);
+      throw err;
+    }
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated: !!user,
+        isLoading,
+        login,
+        logout,
+        resetPassword,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+};
+
+export const RequireAuth: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const { isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
+
+  // Show loading state while checking authentication
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+        <span className="ml-3 text-gray-600">Verifying your session...</span>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  return <>{children}</>;
+};
+
+export const RequireMasterAdmin: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const { user, isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
+
+  // Show loading state while checking authentication
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+        <span className="ml-3 text-gray-600">Verifying your session...</span>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  if (!user?.isMasterAdmin) {
+    return <Navigate to="/dashboard\" replace />;
+  }
+
+  return <>{children}</>;
+};
