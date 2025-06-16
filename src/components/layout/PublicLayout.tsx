@@ -31,56 +31,58 @@ export const PublicLayout: React.FC = () => {
   return (
     <div className="min-h-screen bg-white">
       <nav className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex">
-              <Link to="/" className="flex-shrink-0 flex items-center">
+              <Link to="/" className="flex items-center flex-shrink-0">
                 <img
-                  className="h-8 w-auto"
-                  src="/rerecruit-logo.png"
-                  alt="Re-Recruit"
+                  className="w-auto h-8"
+                  src="/rerecruit.jpg"
+                  alt="Re-Recruit."
                 />
               </Link>
               <div className="hidden sm:ml-8 sm:flex sm:items-center sm:space-x-8">
-                <div 
+                <div
                   ref={containerRef}
                   className="relative"
                   onMouseEnter={handleMouseEnter}
                   onMouseLeave={handleMouseLeave}
                 >
-                  <button
-                    className="border-transparent text-gray-700 hover:text-[#0099FF] hover:border-[#0099FF] inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors duration-200"
-                  >
+                  <button className="border-transparent text-gray-700 hover:text-[#0099FF] hover:border-[#0099FF] inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors duration-200">
                     Products
                   </button>
                   {isProductsOpen && (
                     <div
                       className="absolute left-1/2 z-[1000] mt-1 w-64 -translate-x-1/2 pointer-events-auto"
-                      style={{ 
+                      style={{
                         boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
                       }}
                     >
                       {/* Invisible extender to prevent hover gap */}
-                      <div className="absolute h-4 -top-4 inset-x-0" />
-                      
-                      <div className="bg-white rounded-lg overflow-hidden">
+                      <div className="absolute inset-x-0 h-4 -top-4" />
+
+                      <div className="overflow-hidden bg-white rounded-lg">
                         <div className="p-4 space-y-2">
                           <Link
                             to="/product"
-                            className="block p-3 rounded-lg hover:bg-gray-50 transition-colors duration-150 group"
+                            className="block p-3 transition-colors duration-150 rounded-lg hover:bg-gray-50 group"
                             onClick={() => setIsProductsOpen(false)}
                           >
-                            <p className="text-base font-medium text-gray-900 group-hover:font-semibold">PEAR</p>
+                            <p className="text-base font-medium text-gray-900 group-hover:font-semibold">
+                              PEAR
+                            </p>
                             <p className="mt-1 text-sm text-gray-500">
                               Pro-active Employee Analytical Retention
                             </p>
                           </Link>
                           <Link
                             to="/pepa"
-                            className="block p-3 rounded-lg hover:bg-gray-50 transition-colors duration-150 group"
+                            className="block p-3 transition-colors duration-150 rounded-lg hover:bg-gray-50 group"
                             onClick={() => setIsProductsOpen(false)}
                           >
-                            <p className="text-base font-medium text-gray-900 group-hover:font-semibold">PEPA</p>
+                            <p className="text-base font-medium text-gray-900 group-hover:font-semibold">
+                              PEPA
+                            </p>
                             <p className="mt-1 text-sm text-gray-500">
                               Pro-active Employee Promotion and Advancement
                             </p>
@@ -109,17 +111,41 @@ export const PublicLayout: React.FC = () => {
             <div className="flex items-center sm:hidden">
               <button
                 type="button"
-                className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500"
+                className="inline-flex items-center justify-center p-2 text-gray-400 rounded-md hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               >
                 <span className="sr-only">Open main menu</span>
                 {isMobileMenuOpen ? (
-                  <svg className="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <svg
+                    className="w-6 h-6"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
                   </svg>
                 ) : (
-                  <svg className="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                  <svg
+                    className="w-6 h-6"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 6h16M4 12h16M4 18h16"
+                    />
                   </svg>
                 )}
               </button>
@@ -139,7 +165,7 @@ export const PublicLayout: React.FC = () => {
                   Products
                 </button>
                 {isProductsOpen && (
-                  <div className="bg-gray-50 px-4 py-2">
+                  <div className="px-4 py-2 bg-gray-50">
                     <Link
                       to="/product"
                       className="block py-3 text-base font-medium text-gray-700 hover:text-[#0099FF]"
@@ -187,7 +213,7 @@ export const PublicLayout: React.FC = () => {
       </main>
 
       <footer className="bg-gradient-to-b from-white to-blue-50">
-        <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 md:flex md:items-center md:justify-between lg:px-8">
+        <div className="px-4 py-12 mx-auto max-w-7xl sm:px-6 md:flex md:items-center md:justify-between lg:px-8">
           <div className="flex justify-center space-x-6 md:order-2">
             <a
               href="https://calendly.com"
@@ -205,7 +231,7 @@ export const PublicLayout: React.FC = () => {
             </a>
           </div>
           <div className="mt-8 md:mt-0 md:order-1">
-            <p className="text-center text-base text-gray-600">
+            <p className="text-base text-center text-gray-600">
               &copy; {new Date().getFullYear()} Re-Recruit. All rights reserved.
             </p>
           </div>
