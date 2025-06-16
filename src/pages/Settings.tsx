@@ -43,7 +43,7 @@ export const Settings: React.FC = () => {
     e.preventDefault();
     setError(null);
     setSuccess(false);
-    setIsLoading(true);
+    if (!user) setIsLoading(true);
 
     try {
       // Validate new password

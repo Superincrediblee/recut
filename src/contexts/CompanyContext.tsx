@@ -37,7 +37,7 @@ export const CompanyProvider: React.FC<{ children: ReactNode }> = ({ children })
       }
 
       try {
-        setIsLoading(true);
+        if (!user) setIsLoading(true);
         setError(null);
 
         // Special case for master admin
@@ -90,7 +90,7 @@ export const CompanyProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   const setCurrentCompanyId = async (companyId: string | null) => {
     try {
-      setIsLoading(true);
+      if (!user) setIsLoading(true);
       setError(null);
 
       if (!user) {

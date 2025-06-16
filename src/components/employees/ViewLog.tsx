@@ -28,7 +28,7 @@ export const ViewLog: React.FC<ViewLogProps> = ({ employeeId }) => {
       if (!employeeId) return;
 
       try {
-        setIsLoading(true);
+        if (!user) setIsLoading(true);
         setError(null);
 
         // Record the current view

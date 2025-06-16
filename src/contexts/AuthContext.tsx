@@ -54,7 +54,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        setIsLoading(true);
+        if (!user) setIsLoading(true);
         // Get the current session
         const {
           data: { session },
@@ -73,10 +73,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         await handleAuthError(err);
       } finally {
         // Add a small delay to ensure UI updates properly
-        setTimeout(() => {
+        // setTimeout(() => {
           setIsLoading(false);
           setInitialCheckDone(true);
-        }, 500); // Increased from 100ms to 500ms
+        // }, 500); // Increased from 100ms to 500ms
       }
     };
 
@@ -113,7 +113,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       'email:',
       authUser.email
     );
-    setIsLoading(true); // Ensure loading is true at the start
+    if (!user) setIsLoading(true); // Ensure loading is true at the start
     try {
       const isMasterAdmin = authUser.email === 'jschrimmer@gmail.com';
       console.log('updateUserState: isMasterAdmin check:', isMasterAdmin);
@@ -177,16 +177,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       );
     } finally {
       // Add a small delay to ensure UI updates properly
-      setTimeout(() => {
+      // setTimeout(() => {
         setIsLoading(false);
         setInitialCheckDone(true);
         console.log('updateUserState: Finished, isLoading set to false.');
-      }, 500);
+      // }, 500);
     }
   };
 
   const login = async (email: string, password: string) => {
-    setIsLoading(true);
+    if (!user) setIsLoading(true);
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -204,7 +204,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   const logout = async () => {
-    setIsLoading(true);
+    if (!user) setIsLoading(true);
     try {
       await supabase.auth.signOut();
       // User state will be updated by the auth state change listener
@@ -272,9 +272,6 @@ export const RequireAuth: React.FC<{ children: ReactNode }> = ({
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
-
-  return <>{children}</>;
-};
 
 export const RequireMasterAdmin: React.FC<{ children: ReactNode }> = ({
   children,
@@ -460,7 +457,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   }, []);
 
   const login = async (email: string, password: string) => {
-    setIsLoading(true);
+    if (!user) setIsLoading(true);
     try {
       const { error } = await supabase.auth.signInWithPassword({
         email,

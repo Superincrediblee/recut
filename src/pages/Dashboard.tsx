@@ -48,7 +48,10 @@ export const Dashboard: React.FC = () => {
 
   useEffect(() => {
     const fetchDashboardData = async () => {
-      if (!currentCompany) return;
+      if (!currentCompany) {
+        setIsLoading(false);
+        return;
+      }
 
       try {
         setIsLoading(true);
