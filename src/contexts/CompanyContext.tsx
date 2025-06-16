@@ -22,6 +22,13 @@ export const CompanyProvider: React.FC<{ children: ReactNode }> = ({ children })
   const [currentCompany, setCurrentCompany] = useState<Company | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    const savedCompany = localStorage.getItem('currentCompany');
+    if (savedCompany) {
+      setCurrentCompany(JSON.parse(savedCompany));
+      setIsLoading(false);
+    }
+  }, []);
   const navigate = useNavigate();
   const { user, isLoading: authLoading } = useAuth();
 
@@ -71,11 +78,13 @@ export const CompanyProvider: React.FC<{ children: ReactNode }> = ({ children })
             console.error('Error fetching company data:', companyError);
             throw companyError;
           }
-          
+
           setCurrentCompany(companyData);
+          localStorage.setItem('currentCompany', JSON.stringify(companyData));
         } else {
           // User has no company assigned
           setCurrentCompany(null);
+          localStorage.removeItem('currentCompany');
         }
       } catch (err) {
         console.error('Error in fetchCurrentCompany:', err);
@@ -115,8 +124,10 @@ export const CompanyProvider: React.FC<{ children: ReactNode }> = ({ children })
 
         if (companyError) throw companyError;
         setCurrentCompany(companyData);
+        localStorage.setItem('currentCompany', JSON.stringify(companyData));
       } else {
         setCurrentCompany(null);
+        localStorage.removeItem('currentCompany');
       }
 
       // Navigate to dashboard if not already there

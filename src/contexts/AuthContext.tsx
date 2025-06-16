@@ -31,6 +31,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const [user, setUser] = useState<User | null>(null);
+  useEffect(() => {
+  const storedUser = localStorage.getItem('authUser');
+  if (storedUser) {
+    try {
+      setUser(JSON.parse(storedUser));
+    } catch (e) {
+      console.warn('Failed to parse stored auth user:', e);
+      localStorage.removeItem('authUser');
+    }
+  }
+}, []);
   const [isLoading, setIsLoading] = useState(true);
   const [initialCheckDone, setInitialCheckDone] = useState(false);
 
@@ -46,7 +57,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     ) {
       console.log('Invalid or expired token detected, clearing auth state');
       await supabase.auth.signOut();
-      setUser(null);
+      setUser(null);localStorage.removeItem('authUser');
     }
   };
 
@@ -66,7 +77,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         } else if (session?.user) {
           await updateUserState(session.user);
         } else {
-          setUser(null);
+          setUser(null);localStorage.removeItem('authUser');
         }
       } catch (err) {
         console.error('Error initializing auth:', err);
@@ -89,7 +100,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       if (event === 'SIGNED_IN' && session?.user) {
         await updateUserState(session.user);
       } else if (event === 'SIGNED_OUT' || event === 'USER_DELETED') {
-        setUser(null);
+        setUser(null);localStorage.removeItem('authUser');
         setIsLoading(false);
       } else if (event === 'TOKEN_REFRESHED' && session?.user) {
         await updateUserState(session.user);
@@ -164,6 +175,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         role: userRole,
         isMasterAdmin,
       });
+      localStorage.setItem(
+  'authUser',
+  JSON.stringify({
+    id: authUser.id,
+    name: userName,
+    email: authUser.email!,
+    role: userRole,
+    isMasterAdmin,
+  })
+);
       console.log('updateUserState: User state set:', {
         id: authUser.id,
         email: authUser.email,
@@ -208,7 +229,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     try {
       await supabase.auth.signOut();
       // User state will be updated by the auth state change listener
-      setUser(null);
+      setUser(null);localStorage.removeItem('authUser');
     } catch (err) {
       console.error('Logout error:', err);
       setIsLoading(false);
@@ -253,25 +274,27 @@ export const useAuth = () => {
   return context;
 };
 
-export const RequireAuth: React.FC<{ children: ReactNode }> = ({
-  children,
-}) => {
+export const RequireAuth: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
-  // Show loading state while checking authentication
-  if (isLoading) {
+  // ✅ Only show loading if initial auth hasn't completed yet
+  if (isLoading && !isAuthenticated) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="w-12 h-12 border-b-2 border-indigo-600 rounded-full animate-spin"></div>
+        <div className="w-8 h-8 border-b-2 border-indigo-600 rounded-full animate-spin"></div>
         <span className="ml-3 text-gray-600">Verifying your session...</span>
       </div>
     );
   }
 
+  // ❌ Unauthenticated after check — redirect to login
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
+
+  return <>{children}</>;
+};
 
 export const RequireMasterAdmin: React.FC<{ children: ReactNode }> = ({
   children,
@@ -279,8 +302,9 @@ export const RequireMasterAdmin: React.FC<{ children: ReactNode }> = ({
   const { user, isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
+
   // Show loading state while checking authentication
-  if (isLoading) {
+  if (isLoading && !isAuthenticated) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="w-12 h-12 border-b-2 border-indigo-600 rounded-full animate-spin"></div>
@@ -294,11 +318,11 @@ export const RequireMasterAdmin: React.FC<{ children: ReactNode }> = ({
   }
 
   if (!user?.isMasterAdmin) {
-    return <Navigate to="/dashboard\" replace />;
-  }
+    return <Navigate to="/dashboard\" replace />;  }
 
   return <>{children}</>;
-};
+}
+
 /* 'use client';
 
 import type React from 'react';
@@ -390,11 +414,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         const userData = await fetchUserData(session.user);
         setUser(userData);
       } else if (event === 'SIGNED_OUT' || !session) {
-        setUser(null);
+        setUser(null);localStorage.removeItem('authUser');
       }
     } catch (error) {
       console.error('Error handling auth state change:', error);
-      setUser(null);
+      setUser(null);localStorage.removeItem('authUser');
     } finally {
       if (!initialized) {
         setInitialized(true);
@@ -435,7 +459,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       } catch (error) {
         console.error('Auth initialization error:', error);
         if (mounted) {
-          setUser(null);
+          setUser(null);localStorage.removeItem('authUser');
           setInitialized(true);
           setIsLoading(false);
         }
@@ -480,7 +504,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     } catch (error) {
       console.error('Logout error:', error);
       // Force cleanup on error
-      setUser(null);
+      setUser(null);localStorage.removeItem('authUser');
       throw error;
     }
   };
