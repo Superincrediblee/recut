@@ -38,6 +38,18 @@ interface ManagerRiskData {
   team: string;
 }
 
+// Utility function to group signals by employee
+function groupSignalsByEmployee(signals: { employee_id: string; type: string }[]): Map<string, string[]> {
+  const employeeSignals = new Map<string, string[]>();
+  signals.forEach(signal => {
+    if (!employeeSignals.has(signal.employee_id)) {
+      employeeSignals.set(signal.employee_id, []);
+    }
+    employeeSignals.get(signal.employee_id)?.push(signal.type);
+  });
+  return employeeSignals;
+}
+
 export const Dashboard: React.FC = () => {
   const { currentCompany } = useCompany();
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -98,13 +110,7 @@ export const Dashboard: React.FC = () => {
         const managerMap = new Map(employees?.map(emp => [emp.manager_id, emp]));
 
         // Calculate risk levels based on signals
-        const employeeSignals = new Map<string, string[]>();
-        signals?.forEach(signal => {
-          if (!employeeSignals.has(signal.employee_id)) {
-            employeeSignals.set(signal.employee_id, []);
-          }
-          employeeSignals.get(signal.employee_id)?.push(signal.type);
-        });
+        const employeeSignals = groupSignalsByEmployee(signals || []);
 
         let highRisk = 0;
         let mediumRisk = 0;

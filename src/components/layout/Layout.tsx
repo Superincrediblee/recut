@@ -10,15 +10,15 @@ export const Layout: React.FC = () => {
   const { user, isLoading: authLoading } = useAuth();
   const location = useLocation();
 
-  // Show loading state while checking authentication and company
-  if (authLoading || companyLoading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-        <span className="ml-3 text-gray-600">Loading your dashboard...</span>
-      </div>
-    );
-  }
+  // // Show loading state while checking authentication and company
+  // if (authLoading || companyLoading) {
+  //   return (
+  //     <div className="flex justify-center items-center h-screen">
+  //       <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+  //       <span className="ml-3 text-gray-600">Loading your dashboard...</span>
+  //     </div>
+  //   );
+  // }
 
   // Don't check for company context for master admin
   if (user?.email === 'jschrimmer@gmail.com') {

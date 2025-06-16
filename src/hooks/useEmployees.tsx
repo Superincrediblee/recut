@@ -53,11 +53,14 @@ export const useEmployees = (companyId?: string): UseEmployeesResult => {
 
         if (employeeError) throw employeeError;
 
-        // Get all signals (no date filter)
+
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
         const { data: signalData, error: signalError } = await supabase
           .from('signals')
           .select('*')
-          .eq('company_id', companyId);
+          .eq('company_id', companyId)
+          .gte('created_at', thirtyDaysAgo.toISOString());
 
         if (signalError) throw signalError;
 
