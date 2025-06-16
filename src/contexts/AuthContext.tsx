@@ -1,4 +1,4 @@
-import React, {
+/* import React, {
   createContext,
   useContext,
   useState,
@@ -32,16 +32,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 }) => {
   const [user, setUser] = useState<User | null>(null);
   useEffect(() => {
-  const storedUser = localStorage.getItem('authUser');
-  if (storedUser) {
-    try {
-      setUser(JSON.parse(storedUser));
-    } catch (e) {
-      console.warn('Failed to parse stored auth user:', e);
-      localStorage.removeItem('authUser');
+    const storedUser = localStorage.getItem('authUser');
+    if (storedUser) {
+      try {
+        setUser(JSON.parse(storedUser));
+      } catch (e) {
+        console.warn('Failed to parse stored auth user:', e);
+        localStorage.removeItem('authUser');
+      }
     }
-  }
-}, []);
+  }, []);
   const [isLoading, setIsLoading] = useState(true);
   const [initialCheckDone, setInitialCheckDone] = useState(false);
 
@@ -57,7 +57,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     ) {
       console.log('Invalid or expired token detected, clearing auth state');
       await supabase.auth.signOut();
-      setUser(null);localStorage.removeItem('authUser');
+      setUser(null);
+      localStorage.removeItem('authUser');
     }
   };
 
@@ -77,7 +78,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         } else if (session?.user) {
           await updateUserState(session.user);
         } else {
-          setUser(null);localStorage.removeItem('authUser');
+          setUser(null);
+          localStorage.removeItem('authUser');
         }
       } catch (err) {
         console.error('Error initializing auth:', err);
@@ -85,8 +87,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       } finally {
         // Add a small delay to ensure UI updates properly
         // setTimeout(() => {
-          setIsLoading(false);
-          setInitialCheckDone(true);
+        setIsLoading(false);
+        setInitialCheckDone(true);
         // }, 500); // Increased from 100ms to 500ms
       }
     };
@@ -100,7 +102,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       if (event === 'SIGNED_IN' && session?.user) {
         await updateUserState(session.user);
       } else if (event === 'SIGNED_OUT' || event === 'USER_DELETED') {
-        setUser(null);localStorage.removeItem('authUser');
+        setUser(null);
+        localStorage.removeItem('authUser');
         setIsLoading(false);
       } else if (event === 'TOKEN_REFRESHED' && session?.user) {
         await updateUserState(session.user);
@@ -176,15 +179,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         isMasterAdmin,
       });
       localStorage.setItem(
-  'authUser',
-  JSON.stringify({
-    id: authUser.id,
-    name: userName,
-    email: authUser.email!,
-    role: userRole,
-    isMasterAdmin,
-  })
-);
+        'authUser',
+        JSON.stringify({
+          id: authUser.id,
+          name: userName,
+          email: authUser.email!,
+          role: userRole,
+          isMasterAdmin,
+        })
+      );
       console.log('updateUserState: User state set:', {
         id: authUser.id,
         email: authUser.email,
@@ -199,9 +202,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     } finally {
       // Add a small delay to ensure UI updates properly
       // setTimeout(() => {
-        setIsLoading(false);
-        setInitialCheckDone(true);
-        console.log('updateUserState: Finished, isLoading set to false.');
+      setIsLoading(false);
+      setInitialCheckDone(true);
+      console.log('updateUserState: Finished, isLoading set to false.');
       // }, 500);
     }
   };
@@ -229,7 +232,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     try {
       await supabase.auth.signOut();
       // User state will be updated by the auth state change listener
-      setUser(null);localStorage.removeItem('authUser');
+      setUser(null);
+      localStorage.removeItem('authUser');
     } catch (err) {
       console.error('Logout error:', err);
       setIsLoading(false);
@@ -274,7 +278,9 @@ export const useAuth = () => {
   return context;
 };
 
-export const RequireAuth: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const RequireAuth: React.FC<{ children: ReactNode }> = ({
+  children,
+}) => {
   const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
@@ -302,7 +308,6 @@ export const RequireMasterAdmin: React.FC<{ children: ReactNode }> = ({
   const { user, isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
-
   // Show loading state while checking authentication
   if (isLoading && !isAuthenticated) {
     return (
@@ -318,12 +323,13 @@ export const RequireMasterAdmin: React.FC<{ children: ReactNode }> = ({
   }
 
   if (!user?.isMasterAdmin) {
-    return <Navigate to="/dashboard\" replace />;  }
+    return <Navigate to="/dashboard" replace />;
+  }
 
   return <>{children}</>;
-}
-
-/* 'use client';
+};
+ */
+'use client';
 
 import type React from 'react';
 import {
@@ -361,118 +367,162 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [initialized, setInitialized] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false);
 
-  // Simplified user data fetching
-  const fetchUserData = async (authUser: SupabaseUser): Promise<User> => {
-    const isMasterAdmin = authUser.email === 'jschrimmer@gmail.com';
-    const defaultUser: User = {
-      id: authUser.id,
-      name: authUser.email?.split('@')[0] || 'User',
-      email: authUser.email!,
-      role: 'viewer',
-      isMasterAdmin,
-    };
-
+  // Helper function to safely parse stored user data
+  const getStoredUser = (): User | null => {
     try {
-      const { data, error } = await supabase
-        .from('users')
-        .select('*')
-        .eq('id', authUser.id)
-        .single();
-
-      if (error) {
-        console.warn(
-          'Could not fetch user data from users table:',
-          error.message
-        );
-        return defaultUser;
-      }
-
-      return {
-        id: authUser.id,
-        name: data.name || defaultUser.name,
-        email: authUser.email!,
-        role: data.role || defaultUser.role,
-        isMasterAdmin,
-      };
-    } catch (err) {
-      console.error('Error fetching user data:', err);
-      return defaultUser;
+      const storedUser = localStorage.getItem('sb-auth-user');
+      return storedUser ? JSON.parse(storedUser) : null;
+    } catch (error) {
+      console.warn('Failed to parse stored user data:', error);
+      localStorage.removeItem('sb-auth-user');
+      return null;
     }
   };
 
-  // Handle auth state changes
-  const handleAuthStateChange = async (event: string, session: any) => {
-    console.log('Auth state change:', event);
-
+  // Helper function to safely store user data
+  const storeUser = (userData: User | null) => {
     try {
-      if (
-        session?.user &&
-        (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED')
-      ) {
-        const userData = await fetchUserData(session.user);
-        setUser(userData);
-      } else if (event === 'SIGNED_OUT' || !session) {
-        setUser(null);localStorage.removeItem('authUser');
+      if (userData) {
+        localStorage.setItem('sb-auth-user', JSON.stringify(userData));
+      } else {
+        localStorage.removeItem('sb-auth-user');
       }
     } catch (error) {
-      console.error('Error handling auth state change:', error);
-      setUser(null);localStorage.removeItem('authUser');
-    } finally {
-      if (!initialized) {
-        setInitialized(true);
-      }
-      setIsLoading(false);
+      console.warn('Failed to store user data:', error);
     }
   };
 
-  // Initialize auth
+  // Helper function to handle auth errors
+  const handleAuthError = async (error: any) => {
+    console.error('Auth error:', error);
+
+    const errorMessage = error?.message || '';
+    const isTokenError =
+      errorMessage.includes('refresh_token_not_found') ||
+      errorMessage.includes('invalid_token') ||
+      errorMessage.includes('JWT expired') ||
+      errorMessage.includes('refresh token not found');
+
+    if (isTokenError) {
+      console.log('Token error detected, clearing auth state');
+      await supabase.auth.signOut();
+      setUser(null);
+      storeUser(null);
+    }
+  };
+
+  // Helper function to update user state
+  const updateUserState = async (authUser: SupabaseUser) => {
+    try {
+      const isMasterAdmin = authUser.email === 'jschrimmer@gmail.com';
+
+      let userRole = 'viewer';
+      let userName = authUser.email?.split('@')[0] || 'User';
+
+      // Only fetch from users table if not master admin
+      if (!isMasterAdmin) {
+        const { data, error } = await supabase
+          .from('users')
+          .select('role, email')
+          .eq('id', authUser.id)
+          .maybeSingle();
+
+        if (error) {
+          console.error('Error fetching user data:', error);
+          // Don't throw, continue with defaults
+        } else if (data) {
+          userRole = data.role || 'viewer';
+          // Use name from email if not provided
+          userName = data.email?.split('@')[0] || userName;
+        }
+      }
+
+      const userData: User = {
+        id: authUser.id,
+        name: userName,
+        email: authUser.email!,
+        role: userRole,
+        isMasterAdmin,
+      };
+
+      setUser(userData);
+      storeUser(userData);
+
+      return userData;
+    } catch (error) {
+      console.error('Error updating user state:', error);
+      throw error;
+    }
+  };
+
+  // Initialize auth state
   useEffect(() => {
     let mounted = true;
 
-    const initAuth = async () => {
+    const initializeAuth = async () => {
       try {
-        // Get current session
+        // First, try to get stored user data for immediate UI update
+        const storedUser = getStoredUser();
+        if (storedUser) {
+          setUser(storedUser);
+        }
+
+        // Then verify with Supabase
         const {
           data: { session },
           error,
         } = await supabase.auth.getSession();
 
-        if (error) {
-          console.error('Error getting session:', error);
-          if (
-            error.message.includes('refresh_token_not_found') ||
-            error.message.includes('Invalid Refresh Token')
-          ) {
-            await supabase.auth.signOut();
-          }
-          throw error;
-        }
+        if (!mounted) return;
 
-        if (mounted) {
-          await handleAuthStateChange(
-            session ? 'SIGNED_IN' : 'SIGNED_OUT',
-            session
-          );
+        if (error) {
+          await handleAuthError(error);
+        } else if (session?.user) {
+          await updateUserState(session.user);
+        } else {
+          setUser(null);
+          storeUser(null);
         }
       } catch (error) {
-        console.error('Auth initialization error:', error);
         if (mounted) {
-          setUser(null);localStorage.removeItem('authUser');
-          setInitialized(true);
+          console.error('Error initializing auth:', error);
+          await handleAuthError(error);
+        }
+      } finally {
+        if (mounted) {
           setIsLoading(false);
+          setIsInitialized(true);
         }
       }
     };
 
-    // Set up auth listener
+    // Set up auth state change listener
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(handleAuthStateChange);
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (!mounted) return;
 
-    // Initialize
-    initAuth();
+      console.log('Auth state changed:', event);
+
+      try {
+        if (event === 'SIGNED_IN' && session?.user) {
+          await updateUserState(session.user);
+        } else if (event === 'SIGNED_OUT' || event === 'USER_DELETED') {
+          setUser(null);
+          storeUser(null);
+        } else if (event === 'TOKEN_REFRESHED' && session?.user) {
+          await updateUserState(session.user);
+        }
+      } catch (error) {
+        console.error('Error handling auth state change:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    });
+
+    initializeAuth();
 
     return () => {
       mounted = false;
@@ -481,51 +531,56 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   }, []);
 
   const login = async (email: string, password: string) => {
-    if (!user) setIsLoading(true);
+    setIsLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
         password,
       });
 
       if (error) throw error;
-      // Auth state change will handle user state update
+
+      // User state will be updated by the auth state change listener
+      return data;
     } catch (error) {
-      setIsLoading(false);
+      console.error('Login error:', error);
       throw error;
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const logout = async () => {
+    setIsLoading(true);
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      // Auth state change will handle cleanup
+
+      setUser(null);
+      storeUser(null);
     } catch (error) {
       console.error('Logout error:', error);
-      // Force cleanup on error
-      setUser(null);localStorage.removeItem('authUser');
       throw error;
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const resetPassword = async (email: string) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        email.trim().toLowerCase(),
+        {
+          redirectTo: `${window.location.origin}/reset-password`,
+        }
+      );
 
-    if (error) throw error;
+      if (error) throw error;
+    } catch (error) {
+      console.error('Reset password error:', error);
+      throw error;
+    }
   };
-
-  // Don't render children until auth is initialized
-  if (!initialized) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="w-8 h-8 border-b-2 border-indigo-600 rounded-full animate-spin"></div>
-        <span className="ml-3 text-gray-600">Loading...</span>
-      </div>
-    );
-  }
 
   return (
     <AuthContext.Provider
@@ -561,7 +616,7 @@ export const RequireAuth: React.FC<{ children: ReactNode }> = ({
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="w-8 h-8 border-b-2 border-indigo-600 rounded-full animate-spin"></div>
-        <span className="ml-3 text-gray-600">Verifying session...</span>
+        <span className="ml-3 text-gray-600">Verifying your session...</span>
       </div>
     );
   }
@@ -582,8 +637,8 @@ export const RequireMasterAdmin: React.FC<{ children: ReactNode }> = ({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <div className="w-8 h-8 border-b-2 border-indigo-600 rounded-full animate-spin"></div>
-        <span className="ml-3 text-gray-600">Verifying session...</span>
+        <div className="w-12 h-12 border-b-2 border-indigo-600 rounded-full animate-spin"></div>
+        <span className="ml-3 text-gray-600">Verifying your session...</span>
       </div>
     );
   }
@@ -598,4 +653,3 @@ export const RequireMasterAdmin: React.FC<{ children: ReactNode }> = ({
 
   return <>{children}</>;
 };
- */

@@ -10,7 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.39.0",
+    "@supabase/ssr": "^0.6.1",
+    "@supabase/supabase-js": "^2.50.0",
     "chart.js": "^4.4.1",
     "csv-parse": "^5.5.3",
     "d3-geo": "^3.1.0",
