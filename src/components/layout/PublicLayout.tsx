@@ -105,7 +105,7 @@ export const PublicLayout: React.FC = () => {
                 to="/login"
                 className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-gradient-to-r from-[#0099FF] to-[#003366] hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0099FF] transition-all duration-200"
               >
-                Login
+                Logins
               </Link>
             </div>
             <div className="flex items-center sm:hidden">
